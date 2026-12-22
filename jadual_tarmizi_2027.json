@@ -1,0 +1,320 @@
+{
+    "schema": 1,
+    "updated": "2026-12-22T17:55:20+08:00",
+    "teacher": "MOHD TARMIZI BIN SULAIMAN",
+    "school": "SK TAMAN DAYA 3, JB",
+    "session": "SESI PETANG",
+    "year": 2027,
+    "days": [
+        [
+            {
+                "start": "13:05",
+                "end": "13:35",
+                "label": "1:05-1:35",
+                "subj": "PER",
+                "title": "PERHIMPUNAN RASMI",
+                "cls": "PER",
+                "full_cls": "PERHIMPUNAN",
+                "periods": 1,
+                "kind": "duty",
+                "rpt": ""
+            },
+            {
+                "start": "13:35",
+                "end": "14:35",
+                "label": "1:35-2:35",
+                "subj": "ADM",
+                "title": "ADM T1",
+                "cls": "1 ALEX",
+                "full_cls": "1 ALEXANDRIA",
+                "periods": 2,
+                "kind": "class",
+                "rpt": "AM1"
+            },
+            {
+                "start": "14:35",
+                "end": "15:35",
+                "label": "2:35-3:35",
+                "subj": "SC",
+                "title": "SAINS T3",
+                "cls": "3 CAMB",
+                "full_cls": "3 CAMBRIDGE",
+                "periods": 2,
+                "kind": "class",
+                "rpt": "SC3"
+            },
+            {
+                "start": "15:35",
+                "end": "16:05",
+                "label": "3:35-4:05",
+                "subj": "REHAT",
+                "title": "REHAT T2 & T3",
+                "cls": "REHAT",
+                "full_cls": "WAKTU REHAT",
+                "periods": 0,
+                "kind": "break",
+                "rpt": ""
+            },
+            {
+                "start": "16:05",
+                "end": "17:05",
+                "label": "4:05-5:05",
+                "subj": "SC",
+                "title": "SAINS T3",
+                "cls": "3 CAIR",
+                "full_cls": "3 CAIRO",
+                "periods": 2,
+                "kind": "class",
+                "rpt": "SC3"
+            }
+        ],
+        [
+            {
+                "start": "13:05",
+                "end": "14:05",
+                "label": "1:05-2:05",
+                "subj": "SC",
+                "title": "SAINS T2",
+                "cls": "2 PRIN",
+                "full_cls": "2 PRINCETON",
+                "periods": 2,
+                "kind": "class",
+                "rpt": "SC2"
+            },
+            {
+                "start": "14:05",
+                "end": "14:35",
+                "label": "2:05-2:35",
+                "subj": "SC",
+                "title": "SAINS T2",
+                "cls": "2 OXFO",
+                "full_cls": "2 OXFORD",
+                "periods": 1,
+                "kind": "class",
+                "rpt": "SC2"
+            },
+            {
+                "start": "15:35",
+                "end": "16:05",
+                "label": "3:35-4:05",
+                "subj": "REHAT",
+                "title": "REHAT T2 & T3",
+                "cls": "REHAT",
+                "full_cls": "WAKTU REHAT",
+                "periods": 0,
+                "kind": "break",
+                "rpt": ""
+            },
+            {
+                "start": "16:05",
+                "end": "16:35",
+                "label": "4:05-4:35",
+                "subj": "SC",
+                "title": "SAINS T2",
+                "cls": "2 AZHR",
+                "full_cls": "2 AL-AZHAR",
+                "periods": 1,
+                "kind": "class",
+                "rpt": "SC2"
+            },
+            {
+                "start": "16:35",
+                "end": "17:05",
+                "label": "4:35-5:05",
+                "subj": "SC",
+                "title": "SAINS T3",
+                "cls": "3 OXFO",
+                "full_cls": "3 OXFORD",
+                "periods": 1,
+                "kind": "class",
+                "rpt": "SC3"
+            },
+            {
+                "start": "17:05",
+                "end": "18:05",
+                "label": "5:05-6:05",
+                "subj": "SC",
+                "title": "SAINS T2",
+                "cls": "2 MANC",
+                "full_cls": "2 MANCHESTER",
+                "periods": 2,
+                "kind": "class",
+                "rpt": "SC2"
+            }
+        ],
+        [
+            {
+                "start": "12:00",
+                "end": "13:00",
+                "label": "12:00-1:00",
+                "subj": "KOKO",
+                "title": "KOKURIKULUM",
+                "cls": "KOKO",
+                "full_cls": "KOKURIKULUM",
+                "periods": 0,
+                "kind": "koko",
+                "rpt": ""
+            },
+            {
+                "start": "13:05",
+                "end": "13:35",
+                "label": "1:05-1:35",
+                "subj": "SC",
+                "title": "SAINS T3",
+                "cls": "3 CAIR",
+                "full_cls": "3 CAIRO",
+                "periods": 1,
+                "kind": "class",
+                "rpt": "SC3"
+            },
+            {
+                "start": "15:35",
+                "end": "16:05",
+                "label": "3:35-4:05",
+                "subj": "REHAT",
+                "title": "REHAT T2 & T3",
+                "cls": "REHAT",
+                "full_cls": "WAKTU REHAT",
+                "periods": 0,
+                "kind": "break",
+                "rpt": ""
+            },
+            {
+                "start": "16:05",
+                "end": "17:05",
+                "label": "4:05-5:05",
+                "subj": "SC",
+                "title": "SAINS T2",
+                "cls": "2 AZHR",
+                "full_cls": "2 AL-AZHAR",
+                "periods": 2,
+                "kind": "class",
+                "rpt": "SC2"
+            },
+            {
+                "start": "17:05",
+                "end": "18:05",
+                "label": "5:05-6:05",
+                "subj": "SC",
+                "title": "SAINS T3",
+                "cls": "3 OXFO",
+                "full_cls": "3 OXFORD",
+                "periods": 2,
+                "kind": "class",
+                "rpt": "SC3"
+            }
+        ],
+        [
+            {
+                "start": "15:35",
+                "end": "16:05",
+                "label": "3:35-4:05",
+                "subj": "REHAT",
+                "title": "REHAT T2 & T3",
+                "cls": "REHAT",
+                "full_cls": "WAKTU REHAT",
+                "periods": 0,
+                "kind": "break",
+                "rpt": ""
+            },
+            {
+                "start": "16:05",
+                "end": "17:05",
+                "label": "4:05-5:05",
+                "subj": "SC",
+                "title": "SAINS T3",
+                "cls": "3 PRIN",
+                "full_cls": "3 PRINCETON",
+                "periods": 2,
+                "kind": "class",
+                "rpt": "SC3"
+            },
+            {
+                "start": "17:05",
+                "end": "18:05",
+                "label": "5:05-6:05",
+                "subj": "SC",
+                "title": "SAINS T3",
+                "cls": "3 ALEX",
+                "full_cls": "3 ALEXANDRIA",
+                "periods": 2,
+                "kind": "class",
+                "rpt": "SC3"
+            }
+        ],
+        [
+            {
+                "start": "14:20",
+                "end": "14:50",
+                "label": "2:20-2:50",
+                "subj": "SC",
+                "title": "SAINS T3",
+                "cls": "3 CAMB",
+                "full_cls": "3 CAMBRIDGE",
+                "periods": 1,
+                "kind": "class",
+                "rpt": "SC3"
+            },
+            {
+                "start": "14:50",
+                "end": "15:20",
+                "label": "2:50-3:20",
+                "subj": "SC",
+                "title": "SAINS T3",
+                "cls": "3 ALEX",
+                "full_cls": "3 ALEXANDRIA",
+                "periods": 1,
+                "kind": "class",
+                "rpt": "SC3"
+            },
+            {
+                "start": "15:20",
+                "end": "15:50",
+                "label": "3:20-3:50",
+                "subj": "SC",
+                "title": "SAINS T2",
+                "cls": "2 PRIN",
+                "full_cls": "2 PRINCETON",
+                "periods": 1,
+                "kind": "class",
+                "rpt": "SC2"
+            },
+            {
+                "start": "15:50",
+                "end": "16:20",
+                "label": "3:50-4:20",
+                "subj": "REHAT",
+                "title": "REHAT JUMAAT",
+                "cls": "REHAT",
+                "full_cls": "REHAT JUMAAT",
+                "periods": 0,
+                "kind": "break",
+                "rpt": ""
+            },
+            {
+                "start": "16:50",
+                "end": "17:20",
+                "label": "4:50-5:20",
+                "subj": "SC",
+                "title": "SAINS T2",
+                "cls": "2 MANC",
+                "full_cls": "2 MANCHESTER",
+                "periods": 1,
+                "kind": "class",
+                "rpt": "SC2"
+            },
+            {
+                "start": "17:20",
+                "end": "18:20",
+                "label": "5:20-6:20",
+                "subj": "SC",
+                "title": "SAINS T2",
+                "cls": "2 OXFO",
+                "full_cls": "2 OXFORD",
+                "periods": 2,
+                "kind": "class",
+                "rpt": "SC2"
+            }
+        ]
+    ]
+}
