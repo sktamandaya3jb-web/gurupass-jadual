@@ -1,6 +1,6 @@
 {
     "schema": 1,
-    "updated": "2026-12-22T18:32:03+08:00",
+    "updated": "2026-12-22T18:35:40+08:00",
     "teacher": "MOHD TARMIZI BIN SULAIMAN",
     "school": "SK TAMAN DAYA 3, JB",
     "session": "SESI PETANG",
@@ -21,27 +21,27 @@
             },
             {
                 "start": "13:35",
-                "end": "14:35",
-                "label": "1:35-2:35",
-                "subj": "ADM",
-                "title": "ADM T1",
-                "cls": "1 ALEX",
-                "full_cls": "1 ALEXANDRIA",
-                "periods": 2,
+                "end": "14:05",
+                "label": "1:35-2:05",
+                "subj": "SC",
+                "title": "SAINS T3",
+                "cls": "3 PRIN",
+                "full_cls": "3 PRINCETON",
+                "periods": 1,
                 "kind": "class",
-                "rpt": "AM1"
+                "rpt": "SC3"
             },
             {
                 "start": "14:35",
                 "end": "15:35",
                 "label": "2:35-3:35",
-                "subj": "ADM",
-                "title": "ADM T1",
-                "cls": "1 CAIRO",
-                "full_cls": "1 CAIRO",
+                "subj": "SC",
+                "title": "SAINS T3",
+                "cls": "3 CAMB",
+                "full_cls": "3 CAMBRIDGE",
                 "periods": 2,
                 "kind": "class",
-                "rpt": "AM1"
+                "rpt": "SC3"
             },
             {
                 "start": "15:35",
