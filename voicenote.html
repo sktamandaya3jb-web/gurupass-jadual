@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#080d1a">
+<title>GuruPass 2027 - Nota Suara BLE</title>
+<style>
+  :root {
+    --bg: #080d1a;
+    --card: #131f36;
+    --card2: #172642;
+    --border: #243757;
+    --cyan: #38bdf8;
+    --emerald: #34d399;
+    --coral: #fb7185;
+    --amber: #fbbf24;
+    --violet: #a78bfa;
+    --text: #f8fafc;
+    --sub: #94a3b8;
+    --muted: #64748b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: 16px;
+    max-width: 520px;
+    margin: 0 auto;
+    line-height: 1.45;
+  }
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .title { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
+  .subtitle { font-size: 0.8rem; color: var(--sub); }
+  .pill {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--sub);
+  }
+  .pill.on { border-color: var(--emerald); color: var(--emerald); background: rgba(52,211,153,0.12); }
+  .pill.rec { border-color: var(--coral); color: var(--coral); background: rgba(251,113,133,0.15); animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.55; } }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .warn {
+    background: rgba(251, 191, 36, 0.12);
+    border: 1px solid var(--amber);
+    color: var(--amber);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.84rem;
+    margin-bottom: 12px;
+    display: none;
+  }
+  .btn-row { display: flex; gap: 10px; margin-top: 10px; }
+  button {
+    flex: 1;
+    border: none;
+    border-radius: 10px;
+    padding: 13px 14px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.08s ease, opacity 0.15s ease;
+  }
+  button:active { transform: scale(0.98); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-connect { background: var(--cyan); color: #080d1a; }
+  .btn-disconnect { background: var(--card2); color: var(--sub); border: 1px solid var(--border); flex: 0 0 auto; padding: 13px 14px; }
+  .btn-rec { background: var(--emerald); color: #080d1a; }
+  .btn-rec.stop { background: var(--coral); color: #080d1a; }
+
+  .meter-wrap {
+    margin: 12px 0 8px;
+    background: #0b1324;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+  }
+  .timer { font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text); }
+  .timer.rec { color: var(--coral); }
+  .vu-track {
+    height: 12px;
+    background: #172642;
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 10px 0 8px;
+  }
+  .vu-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--cyan), var(--emerald), var(--amber), var(--coral));
+    border-radius: 999px;
+    transition: width 0.08s linear;
+  }
+  .stats { font-size: 0.78rem; color: var(--sub); font-variant-numeric: tabular-nums; }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.86rem;
+    color: var(--sub);
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .toggle-row input { width: 20px; height: 20px; accent-color: var(--emerald); }
+
+  .list-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.92rem;
+    font-weight: 700;
+    margin: 16px 0 8px;
+    color: var(--cyan);
+  }
+  .note-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .note-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .note-name { font-size: 0.88rem; font-weight: 700; color: var(--text); word-break: break-all; }
+  .note-meta { font-size: 0.76rem; color: var(--sub); }
+  audio { width: 100%; height: 38px; margin: 6px 0 8px; }
+  .note-actions { display: flex; gap: 8px; }
+  .note-actions button { padding: 8px 10px; font-size: 0.8rem; border-radius: 8px; }
+  .btn-dl { background: var(--cyan); color: #080d1a; }
+  .btn-share { background: var(--violet); color: #080d1a; }
+  .btn-del { background: transparent; color: var(--coral); border: 1px solid rgba(251,113,133,0.4); flex: 0 0 auto; }
+
+  .empty { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 24px 10px; }
+  .steps { font-size: 0.8rem; color: var(--sub); padding-left: 18px; }
+  .steps li { margin-bottom: 4px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="title">GuruPass Nota Suara BLE</div>
+    <div class="subtitle">FoloToy AI Passport &rarr; Fail .WAV di Telefon</div>
+  </div>
+  <div id="statusPill" class="pill">TERPUTUS</div>
+</div>
+
+<div id="httpsWarn" class="warn"></div>
+
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <span id="devInfo" style="font-size:0.85rem;color:var(--sub);">Buka menu <b>NOTA BLE</b> pada AI Passport dahulu.</span>
+    <span id="battInfo" style="font-size:0.78rem;color:var(--emerald);font-weight:700;"></span>
+  </div>
+
+  <div class="btn-row">
+    <button id="btnConnect" class="btn-connect">Sambung AI Passport (BLE)</button>
+    <button id="btnDisconnect" class="btn-disconnect" style="display:none;">Putus</button>
+  </div>
+
+  <div class="meter-wrap">
+    <div id="timerTxt" class="timer">00:00</div>
+    <div class="vu-track"><div id="vuFill" class="vu-fill"></div></div>
+    <div id="statsTxt" class="stats">Sedia &bull; 16 kHz IMA-ADPCM &rarr; WAV</div>
+  </div>
+
+  <div class="btn-row">
+    <button id="btnRec" class="btn-rec" disabled>Mula Rakam (atau tekan OK di Passport)</button>
+  </div>
+
+  <label class="toggle-row">
+    <span>Auto-simpan fail <b>.wav</b> ke folder Downloads</span>
+    <input type="checkbox" id="chkAutoSave" checked>
+  </label>
+</div>
+
+<div class="list-title">
+  <span>Senarai Nota Suara (<span id="noteCount">0</span>)</span>
+  <span id="dbStatus" style="font-size:0.74rem;color:var(--sub);font-weight:400;"></span>
+</div>
+<div id="notesList"><div class="empty">Belum ada nota suara. Sambung BLE &amp; tekan OK pada AI Passport untuk mula merakam.</div></div>
+
+<div class="card" style="margin-top:14px;">
+  <div style="font-size:0.84rem;font-weight:700;color:var(--cyan);margin-bottom:6px;">Cara Guna (Android Chrome)</div>
+  <ol class="steps">
+    <li>Pada AI Passport, pilih menu <b>NOTA BLE</b> dan tekan <b>OK</b>.</li>
+    <li>Buka halaman ini dalam <b>Google Chrome (HTTPS)</b> di Android dan tekan <b>Sambung AI Passport</b>, pilih <b>GuruPass-VN</b>.</li>
+    <li>Tekan <b>OK</b> pada AI Passport (atau butang di atas) untuk mula merakam, dan tekan <b>OK</b> sekali lagi untuk henti &amp; simpan terus sebagai fail <b>.wav</b>.</li>
+    <li>Guna <b>UP / DOWN</b> pada AI Passport untuk laras kepekaan mikrofon (Gain 1x–3x). Tekan lama <b>HOLD OK</b> untuk keluar dan sambung semula Wi-Fi.</li>
+  </ol>
+</div>
+
+<script>
+(() => {
+  const NUS_SERVICE = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+  const NUS_RX_CHAR = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
+  const NUS_TX_CHAR = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+
+  const PKT_START = 0x01;
+  const PKT_AUDIO = 0x02;
+  const PKT_STOP  = 0x03;
+  const PKT_PING  = 0x04;
+
+  // Exact IMA-ADPCM tables matching main/gp_vn_proto.c
+  const IMA_INDEX_TABLE = [-1,-1,-1,-1,2,4,6,8,-1,-1,-1,-1,2,4,6,8];
+  const IMA_STEP_TABLE = [
+    7,8,9,10,11,12,13,14,16,17,19,21,23,25,28,31,34,37,41,45,50,55,60,66,73,80,88,97,
+    107,118,130,143,157,173,190,209,230,253,279,307,337,371,408,449,494,544,598,658,
+    724,796,876,963,1060,1166,1282,1411,1552,1707,1878,2066,2272,2499,2749,3024,3327,
+    3660,4026,4428,4871,5358,5894,6484,7132,7845,8630,9493,10442,11487,12635,13899,
+    15289,16818,18500,20350,22385,24623,27086,29794,32767
+  ];
+
+  const elPill = document.getElementById('statusPill');
+  const elWarn = document.getElementById('httpsWarn');
+  const elDevInfo = document.getElementById('devInfo');
+  const elBatt = document.getElementById('battInfo');
+  const elBtnConnect = document.getElementById('btnConnect');
+  const elBtnDisconnect = document.getElementById('btnDisconnect');
+  const elBtnRec = document.getElementById('btnRec');
+  const elTimer = document.getElementById('timerTxt');
+  const elVu = document.getElementById('vuFill');
+  const elStats = document.getElementById('statsTxt');
+  const elAutoSave = document.getElementById('chkAutoSave');
+  const elNotesList = document.getElementById('notesList');
+  const elNoteCount = document.getElementById('noteCount');
+  const elDbStatus = document.getElementById('dbStatus');
+
+  let bleDevice = null;
+  let rxChar = null;
+  let txChar = null;
+  let wakeLock = null;
+
+  let rxBuf = new Uint8Array(0);
+  let recording = false;
+  let sampleRate = 16000;
+  let pcmChunks = [];
+  let totalSamples = 0;
+  let rxFrames = 0;
+  let rxBytes = 0;
+  let recStartMs = 0;
+  let timerHandle = null;
+
+  // Check Web Bluetooth & HTTPS availability
+  if (!window.isSecureContext) {
+    elWarn.style.display = 'block';
+    elWarn.innerHTML = '<b>Perlu HTTPS:</b> Web Bluetooth di Chrome Android hanya berfungsi pada pautan <b>https://</b> (atau localhost). Muat naik fail ini ke GitHub Pages atau hosting HTTPS anda.';
+  } else if (!navigator.bluetooth) {
+    elWarn.style.display = 'block';
+    elWarn.innerHTML = '<b>Pelayar tidak menyokong Web Bluetooth:</b> Sila buka halaman ini menggunakan <b>Google Chrome</b> di Android (atau Bluefy di iPhone).';
+  }
+
+  function decodeImaAdpcm(bytes, initPred, initIdx) {
+    let pred = initPred;
+    let idx = Math.max(0, Math.min(88, initIdx));
+    const out = new Int16Array(bytes.length * 2);
+    let o = 0;
+    for (let i = 0; i < bytes.length; i++) {
+      const b = bytes[i];
+      for (let shift = 0; shift < 8; shift += 4) {
+        const code = (b >> shift) & 0x0f;
+        const step = IMA_STEP_TABLE[idx];
+        let vpdiff = step >> 3;
+        if (code & 4) vpdiff += step;
+        if (code & 2) vpdiff += step >> 1;
+        if (code & 1) vpdiff += step >> 2;
+        pred += (code & 8) ? -vpdiff : vpdiff;
+        if (pred > 32767) pred = 32767;
+        else if (pred < -32768) pred = -32768;
+        idx += IMA_INDEX_TABLE[code];
+        if (idx < 0) idx = 0;
+        else if (idx > 88) idx = 88;
+        out[o++] = pred;
+      }
+    }
+    return out;
+  }
+
+  function buildWavBlob(chunks, rate) {
+    let total = 0;
+    for (const c of chunks) total += c.length;
+    const dataBytes = total * 2;
+    const buf = new ArrayBuffer(44 + dataBytes);
+    const dv = new DataView(buf);
+    const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(off + i, s.charCodeAt(i)); };
+    writeStr(0, 'RIFF');
+    dv.setUint32(4, 36 + dataBytes, true);
+    writeStr(8, 'WAVE');
+    writeStr(12, 'fmt ');
+    dv.setUint32(16, 16, true);       // PCM fmt chunk size
+    dv.setUint16(20, 1, true);        // PCM format
+    dv.setUint16(22, 1, true);        // Mono
+    dv.setUint32(24, rate, true);     // Sample rate
+    dv.setUint32(28, rate * 2, true); // Byte rate
+    dv.setUint16(32, 2, true);        // Block align
+    dv.setUint16(34, 16, true);       // 16-bit
+    writeStr(36, 'data');
+    dv.setUint32(40, dataBytes, true);
+
+    const pcmOut = new Int16Array(buf, 44, total);
+    let pos = 0;
+    for (const c of chunks) {
+      pcmOut.set(c, pos);
+      pos += c.length;
+    }
+    return new Blob([buf], { type: 'audio/wav' });
+  }
+
+  function fmtDur(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  }
+
+  function makeFilename() {
+    const d = new Date();
+    const p = n => String(n).padStart(2, '0');
+    return `NotaSuara_${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}-${p(d.getSeconds())}.wav`;
+  }
+
+  function triggerDownload(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1500);
+  }
+
+  // IndexedDB persistence so voice notes stay even after refreshing Chrome
+  const DB_NAME = 'gurupass_vn_db';
+  const STORE = 'notes';
+  let db = null;
+
+  function openDb() {
+    return new Promise((resolve) => {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        if (!req.result.objectStoreNames.contains(STORE)) {
+          req.result.createObjectStore(STORE, { keyPath: 'id', autoIncrement: true });
+        }
+      };
+      req.onsuccess = () => { db = req.result; resolve(db); };
+      req.onerror = () => resolve(null);
+    });
+  }
+
+  function saveNoteToDb(rec) {
+    return new Promise((resolve) => {
+      if (!db) return resolve(null);
+      const tx = db.transaction(STORE, 'readwrite');
+      const req = tx.objectStore(STORE).add(rec);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    });
+  }
+
+  function deleteNoteFromDb(id) {
+    return new Promise((resolve) => {
+      if (!db) return resolve();
+      const tx = db.transaction(STORE, 'readwrite');
+      tx.objectStore(STORE).delete(id);
+      tx.oncomplete = () => resolve();
+    });
+  }
+
+  function loadAllNotes() {
+    return new Promise((resolve) => {
+      if (!db) return resolve([]);
+      const tx = db.transaction(STORE, 'readonly');
+      const req = tx.objectStore(STORE).getAll();
+      req.onsuccess = () => resolve((req.result || []).reverse());
+      req.onerror = () => resolve([]);
+    });
+  }
+
+  async function renderNotes() {
+    const list = await loadAllNotes();
+    elNoteCount.textContent = list.length;
+    if (list.length === 0) {
+      elNotesList.innerHTML = '<div class="empty">Belum ada nota suara. Sambung BLE &amp; tekan OK pada AI Passport untuk mula merakam.</div>';
+      return;
+    }
+    elNotesList.innerHTML = '';
+    for (const item of list) {
+      const url = URL.createObjectURL(item.blob);
+      const kb = (item.blob.size / 1024).toFixed(1);
+      const div = document.createElement('div');
+      div.className = 'note-item';
+      div.innerHTML = `
+        <div class="note-head">
+          <div class="note-name">${item.name}</div>
+          <div class="note-meta">${fmtDur(item.durationSec)} &bull; ${kb} KB</div>
+        </div>
+        <audio controls src="${url}"></audio>
+        <div class="note-actions">
+          <button class="btn-dl">Muat Turun .WAV</button>
+          <button class="btn-share">Kongsi</button>
+          <button class="btn-del">Padam</button>
+        </div>
+      `;
+      div.querySelector('.btn-dl').onclick = () => triggerDownload(item.blob, item.name);
+      div.querySelector('.btn-share').onclick = async () => {
+        const file = new File([item.blob], item.name, { type: 'audio/wav' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try { await navigator.share({ files: [file], title: item.name }); } catch (_) {}
+        } else {
+          triggerDownload(item.blob, item.name);
+        }
+      };
+      div.querySelector('.btn-del').onclick = async () => {
+        await deleteNoteFromDb(item.id);
+        renderNotes();
+      };
+      elNotesList.appendChild(div);
+    }
+  }
+
+  async function requestWakeLock() {
+    try {
+      if ('wakeLock' in navigator && !wakeLock) {
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeLock.addEventListener('release', () => { wakeLock = null; });
+      }
+    } catch (_) {}
+  }
+
+  function releaseWakeLock() {
+    if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+  }
+
+  function setUiState(state, msg) {
+    elPill.className = 'pill' + (state === 'rec' ? ' rec' : state === 'on' ? ' on' : '');
+    elPill.textContent = state === 'rec' ? 'MERAKAM' : state === 'on' ? 'TERSAMBUNG' : 'TERPUTUS';
+    if (msg) elDevInfo.innerHTML = msg;
+    const connected = (state === 'on' || state === 'rec');
+    elBtnConnect.style.display = connected ? 'none' : '';
+    elBtnDisconnect.style.display = connected ? '' : 'none';
+    elBtnRec.disabled = !connected;
+    elBtnRec.className = 'btn-rec' + (state === 'rec' ? ' stop' : '');
+    elBtnRec.textContent = state === 'rec' ? 'Henti & Simpan .WAV' : 'Mula Rakam (atau OK di Passport)';
+    elTimer.className = 'timer' + (state === 'rec' ? ' rec' : '');
+  }
+
+  async function finalizeRecording(reasonNote) {
+    if (!recording && pcmChunks.length === 0) return;
+    recording = false;
+    if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
+    elVu.style.width = '0%';
+
+    if (bleDevice && bleDevice.gatt && bleDevice.gatt.connected) {
+      setUiState('on', `Tersambung: <b>${bleDevice.name || 'GuruPass-VN'}</b>`);
+    }
+
+    if (totalSamples > 0) {
+      const durSec = totalSamples / sampleRate;
+      const blob = buildWavBlob(pcmChunks, sampleRate);
+      const name = makeFilename();
+      await saveNoteToDb({ name, durationSec: durSec, createdAt: Date.now(), blob });
+      renderNotes();
+      elStats.textContent = `Disimpan: ${name} (${fmtDur(durSec)}, ${(blob.size/1024).toFixed(1)} KB)${reasonNote ? ' - ' + reasonNote : ''}`;
+      if (elAutoSave.checked) {
+        triggerDownload(blob, name);
+      }
+    } else {
+      elStats.textContent = 'Tiada audio diterima.';
+    }
+    pcmChunks = [];
+    totalSamples = 0;
+  }
+
+  function handleFrame(type, payload) {
+    const dv = new DataView(payload.buffer, payload.byteOffset, payload.byteLength);
+    if (type === PKT_START && payload.length >= 8) {
+      sampleRate = dv.getUint32(0, true) || 16000;
+      pcmChunks = [];
+      totalSamples = 0;
+      rxFrames = 0;
+      rxBytes = 0;
+      recording = true;
+      recStartMs = Date.now();
+      elTimer.textContent = '00:00';
+      setUiState('rec', `Merakam daripada <b>${bleDevice ? bleDevice.name : 'AI Passport'}</b>...`);
+      if (timerHandle) clearInterval(timerHandle);
+      timerHandle = setInterval(() => {
+        if (recording) elTimer.textContent = fmtDur((Date.now() - recStartMs) / 1000);
+      }, 250);
+    } else if (type === PKT_AUDIO && payload.length > 6) {
+      if (!recording) {
+        // Auto-recover if START packet was missed
+        recording = true;
+        pcmChunks = [];
+        totalSamples = 0;
+        rxFrames = 0;
+        rxBytes = 0;
+        recStartMs = Date.now();
+        setUiState('rec', 'Merakam suara...');
+      }
+      const pred = dv.getInt16(2, true);
+      const idx = dv.getUint8(4);
+      const peak = dv.getUint8(5);
+      const adpcm = payload.subarray(6);
+      const pcm = decodeImaAdpcm(adpcm, pred, idx);
+      pcmChunks.push(pcm);
+      totalSamples += pcm.length;
+      rxFrames++;
+      rxBytes += payload.length + 5;
+      elVu.style.width = Math.min(100, peak) + '%';
+      const dur = totalSamples / sampleRate;
+      elTimer.textContent = fmtDur(dur);
+      elStats.textContent = `${(rxBytes / 1024).toFixed(1)} KB • ${rxFrames} pkt • ${sampleRate/1000} kHz`;
+    } else if (type === PKT_STOP) {
+      finalizeRecording('');
+    } else if (type === PKT_PING && payload.length >= 2) {
+      const batt = dv.getUint8(1);
+      if (batt <= 100) elBatt.textContent = `Bateri ${batt}%`;
+    }
+  }
+
+  function onNotify(event) {
+    const val = event.target.value;
+    const chunk = new Uint8Array(val.buffer, val.byteOffset, val.byteLength);
+    const merged = new Uint8Array(rxBuf.length + chunk.length);
+    merged.set(rxBuf, 0);
+    merged.set(chunk, rxBuf.length);
+    rxBuf = merged;
+
+    while (rxBuf.length >= 5) {
+      // Resync to magic 0xA5 0x5A
+      let magicPos = -1;
+      for (let i = 0; i <= rxBuf.length - 2; i++) {
+        if (rxBuf[i] === 0xA5 && rxBuf[i + 1] === 0x5A) { magicPos = i; break; }
+      }
+      if (magicPos < 0) {
+        rxBuf = rxBuf.subarray(rxBuf.length - 1);
+        return;
+      }
+      if (magicPos > 0) {
+        rxBuf = rxBuf.subarray(magicPos);
+      }
+      if (rxBuf.length < 5) return;
+
+      const type = rxBuf[2];
+      const plen = rxBuf[3] | (rxBuf[4] << 8);
+      if (plen > 1024) {
+        // Corrupt length -> skip magic and resync
+        rxBuf = rxBuf.subarray(2);
+        continue;
+      }
+      if (rxBuf.length < 5 + plen) return; // Wait for more BLE chunks
+
+      const payload = rxBuf.slice(5, 5 + plen);
+      rxBuf = rxBuf.subarray(5 + plen);
+      handleFrame(type, payload);
+    }
+  }
+
+  async function sendCmd(cmd) {
+    if (!rxChar) return;
+    const bytes = new TextEncoder().encode(cmd + '\n');
+    try {
+      if (rxChar.properties.writeWithoutResponse) {
+        await rxChar.writeValueWithoutResponse(bytes);
+      } else {
+        await rxChar.writeValue(bytes);
+      }
+    } catch (e) {
+      elStats.textContent = 'Ralat hantar arahan: ' + e.message;
+    }
+  }
+
+  elBtnConnect.onclick = async () => {
+    if (!navigator.bluetooth) return;
+    try {
+      elBtnConnect.disabled = true;
+      elDevInfo.textContent = 'Mencari GuruPass-VN...';
+      bleDevice = await navigator.bluetooth.requestDevice({
+        filters: [
+          { services: [NUS_SERVICE] },
+          { namePrefix: 'GuruPass' }
+        ],
+        optionalServices: [NUS_SERVICE]
+      });
+      bleDevice.addEventListener('gattserverdisconnected', () => {
+        if (recording) finalizeRecording('terputus');
+        rxChar = null;
+        txChar = null;
+        rxBuf = new Uint8Array(0);
+        elBatt.textContent = '';
+        releaseWakeLock();
+        setUiState('off', 'Sambungan BLE terputus. Tekan Sambung semula.');
+      });
+
+      const server = await bleDevice.gatt.connect();
+      const svc = await server.getPrimaryService(NUS_SERVICE);
+      rxChar = await svc.getCharacteristic(NUS_RX_CHAR);
+      txChar = await svc.getCharacteristic(NUS_TX_CHAR);
+      txChar.addEventListener('characteristicvaluechanged', onNotify);
+      await txChar.startNotifications();
+      await requestWakeLock();
+      rxBuf = new Uint8Array(0);
+      setUiState('on', `Tersambung: <b>${bleDevice.name || 'GuruPass-VN'}</b>`);
+      elStats.textContent = 'Sedia! Tekan OK di AI Passport atau butang di bawah.';
+      sendCmd('PING');
+    } catch (e) {
+      elDevInfo.textContent = 'Sambungan dibatalkan / gagal: ' + e.message;
+    } finally {
+      elBtnConnect.disabled = false;
+    }
+  };
+
+  elBtnDisconnect.onclick = () => {
+    if (bleDevice && bleDevice.gatt && bleDevice.gatt.connected) {
+      bleDevice.gatt.disconnect();
+    }
+  };
+
+  elBtnRec.onclick = () => {
+    sendCmd(recording ? 'STOP' : 'START');
+  };
+
+  openDb().then(() => {
+    elDbStatus.textContent = db ? 'Disimpan lokal di Chrome' : '';
+    renderNotes();
+  });
+})();
+</script>
+</body>
+</html>
